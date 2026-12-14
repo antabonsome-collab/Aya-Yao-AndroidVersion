@@ -115,6 +115,11 @@
           color: #53327E;
           border-color: rgba(109,76,158,.38);
         }
+        .level-pill.demo {
+          background: linear-gradient(135deg, #FEF3C7, #D1FAE5);
+          color: #065F46;
+          border-color: rgba(16,185,129,.42);
+        }
         .level-pill:active { transform: translateY(2px); }
 
         .round-btn {
@@ -160,6 +165,9 @@
         }
         .progress-fill.gs-fill {
           background: linear-gradient(90deg, #7C52B5, #D99B26, #4D8F78);
+        }
+        .progress-fill.demo-fill {
+          background: linear-gradient(90deg, #10B981, #F59E0B, #7C52B5);
         }
         .progress-label {
           font-family: var(--font-display);
@@ -207,18 +215,18 @@
           margin: -10px 0 0;
           font-size: clamp(1rem, 2.2vw, 1.15rem);
           color: #54665C;
-          max-width: 640px;
+          max-width: 700px;
         }
         .section-grid {
           width: 100%;
-          max-width: 1080px;
+          max-width: 1160px;
           display: grid;
-          grid-template-columns: repeat(3, minmax(0, 1fr));
-          gap: 20px;
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+          gap: 16px;
         }
         .section-card {
-          border-radius: 30px;
-          padding: 24px 18px;
+          border-radius: 28px;
+          padding: 20px 14px;
           background: #FFFEFA;
           border: 2px solid rgba(58,75,62,.10);
           box-shadow: 0 10px 0 rgba(47,48,39,.08), 0 18px 32px rgba(65,57,43,.09);
@@ -226,7 +234,7 @@
           flex-direction: column;
           align-items: center;
           justify-content: space-between;
-          gap: 12px;
+          gap: 10px;
           text-align: center;
           transition: transform .16s ease, box-shadow .16s ease;
         }
@@ -243,6 +251,10 @@
         .section-card.gs-card {
           background: linear-gradient(160deg, #FFFDF7 0%, #EFE6FB 55%, #FBF0D4 100%);
           border-color: rgba(109,76,158,.38);
+        }
+        .section-card.demo-card {
+          background: linear-gradient(160deg, #FFFDF7 0%, #FEF3C7 48%, #D1FAE5 100%);
+          border-color: rgba(16,185,129,.45);
         }
         .section-avatars {
           display: flex;
@@ -293,6 +305,7 @@
         .ps-card .section-cta { background: linear-gradient(145deg, #E47C43, #C95B26); }
         .ms-card .section-cta { background: linear-gradient(145deg, #4D8F78, #356D59); }
         .gs-card .section-cta { background: linear-gradient(145deg, #7C52B5, #56338A); }
+        .demo-card .section-cta { background: linear-gradient(145deg, #10B981, #047857); }
 
         .tiles {
           flex: 1;
@@ -831,7 +844,7 @@
         .big:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(48,75,48,.18); }
 
         @media (max-width: 960px) {
-          .section-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+          .section-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
           .section-badge-img { width: 132px; height: 132px; }
         }
 
@@ -1028,12 +1041,12 @@
           .section-card .section-badge-img {
             grid-column: 1;
             grid-row: 1 / span 2;
-            width: min(14vh, 96px);
-            height: min(14vh, 96px);
+            width: min(11.5vh, 78px);
+            height: min(11.5vh, 78px);
             margin: 0;
           }
-          .section-card h2 { grid-column: 2; grid-row: 1; align-self: end; font-size: 1.35rem; }
-          .section-card .section-age { grid-column: 2; grid-row: 2; align-self: start; font-size: .82rem; }
+          .section-card h2 { grid-column: 2; grid-row: 1; align-self: end; font-size: 1.25rem; }
+          .section-card .section-age { grid-column: 2; grid-row: 2; align-self: start; font-size: .8rem; }
         }
 
         @media (min-width: 761px) and (max-height: 600px) {
@@ -1100,6 +1113,36 @@
         return 'aya';
       }
 
+      // --- BADGE DÉMO (10 QUESTIONS MULTI-JEUX) ---
+      function demoBadgeSvg() {
+        return '<svg class="section-badge-img" width="164" height="164" viewBox="0 0 180 180" preserveAspectRatio="xMidYMid meet" aria-label="Démo">' +
+          '<defs>' +
+            '<radialGradient id="demoBgGrad" cx="35%" cy="28%" r="72%">' +
+              '<stop offset="0%" stop-color="#FFFDF7"/>' +
+              '<stop offset="55%" stop-color="#FEF3C7"/>' +
+              '<stop offset="100%" stop-color="#A7F3D0"/>' +
+            '</radialGradient>' +
+            '<linearGradient id="demoRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">' +
+              '<stop offset="0%" stop-color="#10B981"/>' +
+              '<stop offset="50%" stop-color="#F59E0B"/>' +
+              '<stop offset="100%" stop-color="#059669"/>' +
+            '</linearGradient>' +
+            '<linearGradient id="demoRibbonGrad" x1="0%" y1="0%" x2="100%" y2="0%">' +
+              '<stop offset="0%" stop-color="#047857"/>' +
+              '<stop offset="50%" stop-color="#10B981"/>' +
+              '<stop offset="100%" stop-color="#065F46"/>' +
+            '</linearGradient>' +
+          '</defs>' +
+          '<circle cx="90" cy="90" r="84" fill="url(#demoBgGrad)" stroke="url(#demoRingGrad)" stroke-width="7"/>' +
+          '<circle cx="90" cy="90" r="74" fill="none" stroke="#F59E0B" stroke-width="2" stroke-dasharray="6 5"/>' +
+          '<polygon points="90,18 94,28 105,28 96,35 99,45 90,39 81,45 84,35 75,28 86,28" fill="#FBBF24" stroke="#B45309" stroke-width="1.5"/>' +
+          '<circle cx="90" cy="84" r="30" fill="#FFFEFA" stroke="#10B981" stroke-width="4"/>' +
+          '<polygon points="82,68 108,84 82,100" fill="#E47C43" stroke="#9A3412" stroke-width="2" stroke-linejoin="round"/>' +
+          '<rect x="26" y="122" width="128" height="30" rx="15" fill="url(#demoRibbonGrad)" stroke="#FCD34D" stroke-width="2.5"/>' +
+          '<text x="90" y="142" text-anchor="middle" font-family="Baloo 2, sans-serif" font-weight="800" font-size="16" fill="#FFFBEB">Démo • 10 Q</text>' +
+        '</svg>';
+      }
+
       // --- BADGE GRANDE SECTION (5-6 ANS) ---
       function gsBadgeSvg() {
         return '<svg class="section-badge-img" width="164" height="164" viewBox="0 0 180 180" preserveAspectRatio="xMidYMid meet" aria-label="Grande Section">' +
@@ -1152,6 +1195,41 @@
         { id: 'elephant',   name: "l'éléphant",    soundLabel: 'Prrrouuu !',  file: 'elephant.flac',  synth: 'elephant' }
       ];
 
+      var CATALOG_ITEMS = {
+        mangue:    { id: 'mangue',    sing: 'mangue',           plur: 'mangues',           deSing: 'de mangue',           dePlur: 'de mangues',           gender: 'f' },
+        banane:    { id: 'banane',    sing: 'banane',           plur: 'bananes',           deSing: 'de banane',           dePlur: 'de bananes',           gender: 'f' },
+        ananas:    { id: 'ananas',    sing: 'ananas',           plur: 'ananas',            deSing: "d'ananas",            dePlur: "d'ananas",            gender: 'm' },
+        cacao:     { id: 'cacao',     sing: 'cabosse de cacao', plur: 'cabosses de cacao', deSing: 'de cabosse de cacao', dePlur: 'de cabosses de cacao', gender: 'f' },
+        djembe:    { id: 'djembe',    sing: 'tambour',          plur: 'tambours',          deSing: 'de tambour',          dePlur: 'de tambours',          gender: 'm' },
+        ballon:    { id: 'ballon',    sing: 'ballon',           plur: 'ballons',           deSing: 'de ballon',           dePlur: 'de ballons',           gender: 'm' },
+        poisson:   { id: 'poisson',   sing: 'poisson',          plur: 'poissons',          deSing: 'de poisson',          dePlur: 'de poissons',          gender: 'm' },
+        fleur:     { id: 'fleur',     sing: 'fleur',            plur: 'fleurs',            deSing: 'de fleur',            dePlur: 'de fleurs',            gender: 'f' },
+        papillon:  { id: 'papillon',  sing: 'papillon',         plur: 'papillons',         deSing: 'de papillon',         dePlur: 'de papillons',         gender: 'm' },
+        panier:    { id: 'panier',    sing: 'panier',           plur: 'paniers',           deSing: 'de panier',           dePlur: 'de paniers',           gender: 'm' },
+        calebasse: { id: 'calebasse', sing: 'calebasse',        plur: 'calebasses',        deSing: 'de calebasse',        dePlur: 'de calebasses',        gender: 'f' },
+        soleil:    { id: 'soleil',    sing: 'soleil',           plur: 'soleils',           deSing: 'de soleil',           dePlur: 'de soleils',           gender: 'm' },
+        arbre:     { id: 'arbre',     sing: 'arbre',            plur: 'arbres',            deSing: "d'arbre",             dePlur: "d'arbres",             gender: 'm' }
+      };
+
+      function getItemMeta(id) {
+        var safeId = String(id || 'mangue');
+        return CATALOG_ITEMS[safeId] || {
+          id: safeId,
+          sing: safeId,
+          plur: safeId + 's',
+          deSing: 'de ' + safeId,
+          dePlur: 'de ' + safeId + 's',
+          gender: 'm'
+        };
+      }
+
+      function getAnimalMeta(id) {
+        for (var i = 0; i < ANIMALS.length; i++) {
+          if (ANIMALS[i].id === id) return ANIMALS[i];
+        }
+        return ANIMALS[0];
+      }
+
       var animalSoundTimer = null;
 
       function clearAnimalSoundTimer() {
@@ -1162,6 +1240,7 @@
       }
 
       function animalSvg(id, cls) {
+        id = getAnimalMeta(id).id;
         var c = cls ? (cls + ' animal-full-svg') : 'stage-card animal-full-svg';
         var vb = ' viewBox="0 0 80 64" preserveAspectRatio="xMidYMid meet" aria-hidden="true"';
         if (id === 'chien') {
@@ -1505,26 +1584,29 @@
           id: 'un',
           count: 1,
           prompt: function (it) {
-            if (it.id === 'ballon') return 'Choisis où il y a un ballon !';
-            if (it.id === 'banane') return 'Où il y a une banane ?';
-            if (it.id === 'mangue') return 'Où il y a 1 mangue ?';
-            return 'Où il y a 1 ' + it.sing + ' ?';
+            var meta = getItemMeta(it && it.id);
+            if (meta.id === 'ballon') return 'Choisis où il y a un ballon !';
+            if (meta.id === 'banane') return 'Où il y a une banane ?';
+            if (meta.id === 'mangue') return 'Où il y a 1 mangue ?';
+            return 'Où il y a 1 ' + meta.sing + ' ?';
           }
         },
         {
           id: 'deux',
           count: 2,
           prompt: function (it) {
-            if (it.id === 'mangue') return 'Où il y a 2 mangues ?';
-            return 'Où il y a 2 ' + it.plur + ' ?';
+            var meta = getItemMeta(it && it.id);
+            if (meta.id === 'mangue') return 'Où il y a 2 mangues ?';
+            return 'Où il y a 2 ' + meta.plur + ' ?';
           }
         },
         {
           id: 'beaucoup',
           count: 5,
           prompt: function (it) {
-            if (it.id === 'mangue') return 'Où il y a beaucoup de mangues ?';
-            return 'Où il y a beaucoup de ' + it.plur + ' ?';
+            var meta = getItemMeta(it && it.id);
+            if (meta.id === 'mangue') return 'Où il y a beaucoup de mangues ?';
+            return 'Où il y a beaucoup de ' + meta.plur + ' ?';
           }
         }
       ];
@@ -1931,9 +2013,34 @@
         }
       ];
 
+      // Tous les mini-jeux disponibles dans l'application (utilisés pour la Démo)
+      var ALL_MINI_GAME_MODES = [
+        'ps_objets',
+        'ps_couleurs',
+        'ps_formes',
+        'ps_tailles',
+        'ps_animaux',
+        'ps_quantites',
+        'ms_compter',
+        'ms_formes',
+        'ms_initiales',
+        'ms_suites',
+        'ms_animaux',
+        'ms_espace',
+        'gs_additions',
+        'gs_trace',
+        'gs_lecture',
+        'gs_nombres',
+        'gs_complements',
+        'gs_intrus'
+      ];
+
+      var demoModesQueue = [];
+
       var PRAISE_CI = ['Bravo !', 'Super !', 'Bien joué !', 'Magnifique !'];
 
       function totalRoundsForSection() {
+        if (selectedSection === 'demo' || mode === 'demo') return 10;
         if (mode === 'gs_trace') return 10;
         if (selectedSection === 'ps') return 10;
         if (selectedSection === 'gs') return 30;
@@ -2265,7 +2372,8 @@
       var activeVoiceAudio = null;
 
       function speakFallback(text, onEnded) {
-        if (!sound || !text || isPlayingVideoOverlay) {
+        var safeText = String(text || '').trim();
+        if (!sound || !safeText || isPlayingVideoOverlay) {
           if (typeof onEnded === 'function') onEnded();
           return;
         }
@@ -2275,7 +2383,7 @@
         }
         try {
           window.speechSynthesis.cancel();
-          var u = new SpeechSynthesisUtterance(String(text));
+          var u = new SpeechSynthesisUtterance(safeText);
           u.lang = 'fr-FR';
           u.rate = 0.92;
           if (typeof onEnded === 'function') {
@@ -2719,7 +2827,7 @@
       var ICON_MUS_ON = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#26362F" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3" fill="#FFC83D"/><circle cx="18" cy="16" r="3" fill="#FF6B5B"/></svg>';
       var ICON_MUS_OFF = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#26362F" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13" opacity=".4"/><circle cx="6" cy="18" r="3" opacity=".4"/><circle cx="18" cy="16" r="3" opacity=".4"/><line x1="3" y1="3" x2="21" y2="21" stroke="#E53935" stroke-width="2.8"/></svg>';
 
-      var starsBySection = { ps: 0, ms: 0, gs: 0 };
+      var starsBySection = { ps: 0, ms: 0, gs: 0, demo: 0 };
       var mode = null, round = 0, q = null, locked = false, timer = null;
       try {
         starsBySection.ms = parseInt(localStorage.getItem('aya-yao-stars') || '0', 10) || 0;
@@ -2774,25 +2882,29 @@
 
       function pick(a) { return a[randInt(a.length)]; }
 
-      var sessionDeck = [];
-      var lastQuestionSignature = '';
+      var sessionDecks = {};
+      var lastQuestionSignatures = {};
 
       function resetSessionRandomizer() {
-        sessionDeck = [];
-        lastQuestionSignature = '';
+        sessionDecks = {};
+        lastQuestionSignatures = {};
       }
 
       function drawRandomVariant(items, signatureFn) {
-        if (!sessionDeck || sessionDeck.length === 0) {
+        var deckKey = items.map(function (it) { return signatureFn(it); }).join('|');
+        var deck = sessionDecks[deckKey];
+        var lastSig = lastQuestionSignatures[deckKey] || '';
+        if (!deck || deck.length === 0) {
           var fresh = shuffle(items);
-          if (fresh.length > 1 && lastQuestionSignature && signatureFn(fresh[0]) === lastQuestionSignature) {
+          if (fresh.length > 1 && lastSig && signatureFn(fresh[0]) === lastSig) {
             var swapIdx = 1 + randInt(fresh.length - 1);
             var tmp = fresh[0]; fresh[0] = fresh[swapIdx]; fresh[swapIdx] = tmp;
           }
-          sessionDeck = fresh;
+          deck = fresh;
+          sessionDecks[deckKey] = deck;
         }
-        var chosen = sessionDeck.shift();
-        lastQuestionSignature = signatureFn(chosen);
+        var chosen = deck.shift();
+        lastQuestionSignatures[deckKey] = signatureFn(chosen);
         return chosen;
       }
 
@@ -3085,7 +3197,9 @@
         var brandPair = shuffle(CHARS).slice(0, 2);
         var sectionLabel = selectedSection === 'ps'
           ? 'Petite Section'
-          : (selectedSection === 'gs' ? 'Grande Section' : 'Moyenne Section');
+          : (selectedSection === 'gs'
+              ? 'Grande Section'
+              : (selectedSection === 'demo' ? 'Démo' : 'Moyenne Section'));
         var sectionPill = selectedSection
           ? '<button class="level-pill ' + selectedSection + '" id="switch-section" title="Changer de section">' +
               sectionLabel + ' ▾' +
@@ -3106,7 +3220,9 @@
         if (inGame) {
           var currentStep = Math.min(round + 1, tot);
           var pct = Math.round((round / tot) * 100);
-          var fillCls = selectedSection === 'gs' ? 'progress-fill gs-fill' : 'progress-fill';
+          var fillCls = selectedSection === 'gs'
+            ? 'progress-fill gs-fill'
+            : (selectedSection === 'demo' ? 'progress-fill demo-fill' : 'progress-fill');
           mid = '<div class="progress-wrap">' +
             '<div class="progress-track"><div class="' + fillCls + '" style="width:' + pct + '%"></div></div>' +
             '<span class="progress-label">' + currentStep + ' / ' + tot + '</span>' +
@@ -3124,7 +3240,18 @@
 
       function bindBar() {
         var h = document.getElementById('home');
-        if (h) h.onclick = showHome;
+        if (h) h.onclick = function () {
+          if (selectedSection === 'demo') {
+            clearTimeout(timer);
+            clearAnimalSoundTimer();
+            locked = false;
+            mode = null;
+            selectedSection = null;
+            renderParentSectionChoice();
+            return;
+          }
+          showHome();
+        };
 
         var sw = document.getElementById('switch-section');
         if (sw) sw.onclick = function () {
@@ -3261,7 +3388,7 @@
           '<main>' +
             '<div class="parent-gate">' +
               '<h1 class="parent-title">Choisis ta classe</h1>' +
-              '<p class="parent-sub">Sélectionne Petite, Moyenne ou Grande Section.</p>' +
+              '<p class="parent-sub">Sélectionne Petite, Moyenne, Grande Section ou essaie la Démo.</p>' +
               '<div class="section-grid">' +
                 '<button type="button" class="section-card ps-card' + (psLocked ? ' locked' : '') + '" id="pick-ps">' +
                   psChip +
@@ -3278,6 +3405,11 @@
                   '<img src="' + encodeURI(IMAGES_BASE_PATH + 'badge_grande_section.png') + '" alt="Grande Section" class="section-badge-img">' +
                   '<span class="section-age">5 – 6 ans • 30 manches</span>' +
                   '<h2>Grande Section</h2>' +
+                '</button>' +
+                '<button type="button" class="section-card demo-card" id="pick-demo">' +
+                  '<img id="badge-demo-img" src="' + encodeURI(IMAGES_BASE_PATH + 'badge_demo.png') + '" alt="Démo" class="section-badge-img">' +
+                  '<span class="section-age">Tous niveaux • 10 questions</span>' +
+                  '<h2>Démo</h2>' +
                 '</button>' +
               '</div>' +
             '</div>' +
@@ -3300,10 +3432,30 @@
           selectedSection = 'gs';
           renderHomeMenu();
         };
+        var demoBadgeImg = document.getElementById('badge-demo-img');
+        if (demoBadgeImg) {
+          var demoExts = ['webp', 'jpg', 'jpeg', 'svg'];
+          var demoExtIdx = 0;
+          demoBadgeImg.addEventListener('error', function onDemoBadgeErr() {
+            if (demoExtIdx >= demoExts.length) {
+              demoBadgeImg.removeEventListener('error', onDemoBadgeErr);
+              return;
+            }
+            demoBadgeImg.src = encodeURI(IMAGES_BASE_PATH + 'badge_demo.' + demoExts[demoExtIdx++]);
+          });
+        }
+        document.getElementById('pick-demo').onclick = function () {
+          selectedSection = 'demo';
+          start('demo');
+        };
       }
 
       function renderHomeMenu() {
         if (!selectedSection) return renderParentSectionChoice();
+        if (selectedSection === 'demo') {
+          selectedSection = null;
+          return renderParentSectionChoice();
+        }
         var homePair = shuffle(CHARS).slice(0, 2);
         var tiles;
         if (selectedSection === 'ps') {
@@ -3357,16 +3509,38 @@
         renderHomeMenu();
       }
 
+      var VALID_MODES = {
+        ps_objets: 1, ps_couleurs: 1, ps_formes: 1, ps_tailles: 1, ps_animaux: 1, ps_quantites: 1,
+        ms_compter: 1, ms_formes: 1, ms_initiales: 1, ms_suites: 1, ms_animaux: 1, ms_espace: 1,
+        gs_additions: 1, gs_trace: 1, gs_lecture: 1, gs_nombres: 1, gs_complements: 1, gs_intrus: 1
+      };
+
+      function buildDemoModesDeck() {
+        var safePool = ALL_MINI_GAME_MODES.filter(function (m) { return !!VALID_MODES[m]; });
+        var pool = shuffle(safePool);
+        return pool.slice(0, 10);
+      }
+
       function start(m) {
         mode = m;
         round = 0;
         resetSessionRandomizer();
+        if (mode === 'demo') {
+          demoModesQueue = buildDemoModesDeck();
+        }
         next();
       }
 
       function makeQuestion() {
+        var activeMode = mode;
+        if (activeMode === 'demo') {
+          if (!demoModesQueue || !demoModesQueue.length) {
+            demoModesQueue = buildDemoModesDeck();
+          }
+          activeMode = demoModesQueue[round % demoModesQueue.length];
+        }
         var i, others, correct;
-        var speakerRole = defaultSpeakerForMode(mode);
+        var speakerRole = defaultSpeakerForMode(activeMode);
         var guideChar = pickSpeakerChar(speakerRole);
 
         // =====================================================================
@@ -3374,12 +3548,12 @@
         // =====================================================================
 
         // 1. ADDITIONS JUSQU'À 10 (gs_additions)
-        if (mode === 'gs_additions') {
+        if (activeMode === 'gs_additions') {
           var addCombos = [];
-          for (var a = 1; a <= 8; a++) {
-            for (var b = 1; b <= 9 - a; b++) {
-              if (a + b >= 2 && a + b <= 10) {
-                addCombos.push({ a: a, b: b, sum: a + b });
+          for (var addA = 1; addA <= 8; addA++) {
+            for (var addB = 1; addB <= 9 - addA; addB++) {
+              if (addA + addB >= 2 && addA + addB <= 10) {
+                addCombos.push({ a: addA, b: addB, sum: addA + addB });
               }
             }
           }
@@ -3410,7 +3584,7 @@
         }
 
         // 2. TRACÉ DES LETTRES (gs_trace — CURSEUR CONTRAINT SUR UN RAIL PHYSIQUE)
-        if (mode === 'gs_trace') {
+        if (activeMode === 'gs_trace') {
           var pickedLetter = drawRandomVariant(GS_TRACE_LETTERS, function (item) {
             return 'gs-tr-' + item.letter;
           });
@@ -3425,7 +3599,7 @@
         }
 
         // 3. LIRE LES PETITS MOTS (gs_lecture)
-        if (mode === 'gs_lecture') {
+        if (activeMode === 'gs_lecture') {
           var targetWord = drawRandomVariant(GS_READING_WORDS, function (w) { return 'gs-read-' + w.id; });
           var distractorWords = shuffle(GS_READING_WORDS.filter(function (w) { return w.id !== targetWord.id; })).slice(0, 2);
           var readStage = '<div class="gs-word-banner">' + targetWord.word + '</div>';
@@ -3444,7 +3618,7 @@
         }
 
         // 4. AVANT ET APRÈS (1 à 15) (gs_nombres)
-        if (mode === 'gs_nombres') {
+        if (activeMode === 'gs_nombres') {
           var numCombos = [];
           for (var n = 2; n <= 14; n++) {
             numCombos.push({ base: n, dir: 'avant', ans: n - 1 });
@@ -3485,7 +3659,7 @@
         }
 
         // 5. COMPLÉMENTS À 10 (BOÎTE DE 10) (gs_complements)
-        if (mode === 'gs_complements') {
+        if (activeMode === 'gs_complements') {
           var filledCount = drawRandomVariant([1, 2, 3, 4, 5, 6, 7, 8, 9], function (x) { return 'gs-ten-' + x; });
           var missingCount = 10 - filledCount;
           var slotsHtml = '';
@@ -3510,7 +3684,7 @@
         }
 
         // 6. TROUVE L'INTRUS (gs_intrus)
-        if (mode === 'gs_intrus') {
+        if (activeMode === 'gs_intrus') {
           var grp = drawRandomVariant(GS_INTRUS_GROUPS, function (g) { return 'gs-int-' + g.id; });
           function renderIntrusCard(entry) {
             if (entry.kind === 'animal') return animalSvg(entry.id, '');
@@ -3534,7 +3708,7 @@
         }
 
         // --- PETITE SECTION : BRUITS D'ANIMAUX (2 choix, 10 manches) ---
-        if (mode === 'ps_animaux') {
+        if (activeMode === 'ps_animaux') {
           var psAnimal = drawRandomVariant(ANIMALS, function (a) { return 'ps-ani-' + a.id; });
           var distAnimal = pick(ANIMALS.filter(function (a) { return a.id !== psAnimal.id; }));
           return {
@@ -3551,7 +3725,7 @@
         }
 
         // --- MOYENNE SECTION : BRUITS D'ANIMAUX (3 choix, 20 manches) ---
-        if (mode === 'ms_animaux') {
+        if (activeMode === 'ms_animaux') {
           var targetAnimal = drawRandomVariant(ANIMALS, function (a) { return 'ms-ani-' + a.id + '-' + round; });
           var otherAnimals = shuffle(ANIMALS.filter(function (a) { return a.id !== targetAnimal.id; })).slice(0, 2);
           return {
@@ -3568,7 +3742,7 @@
         }
 
         // --- PETITE SECTION ---
-        if (mode === 'ps_objets') {
+        if (activeMode === 'ps_objets') {
           var psObj = drawRandomVariant(PS_OBJECTS, function (x) { return 'ps-obj-' + x.id; });
           var distractorObj = pick(PS_OBJECTS.filter(function (o) { return o.id !== psObj.id; }));
           return {
@@ -3582,7 +3756,7 @@
           };
         }
 
-        if (mode === 'ps_couleurs') {
+        if (activeMode === 'ps_couleurs') {
           var psCol = drawRandomVariant(PS_COLORS, function (x) { return 'ps-col-' + x.id; });
           var distractorCol = pick(PS_COLORS.filter(function (c) { return c.id !== psCol.id; }));
           return {
@@ -3599,7 +3773,7 @@
           };
         }
 
-        if (mode === 'ps_formes') {
+        if (activeMode === 'ps_formes') {
           var psShp = drawRandomVariant(PS_SHAPES, function (x) { return 'ps-shp-' + x.id; });
           var distractorShp = pick(PS_SHAPES.filter(function (s) { return s.id !== psShp.id; }));
           var pairCols = shuffle(['#E47C43', '#4D8F78', '#2563EB', '#EAB308', '#EC4899']);
@@ -3617,7 +3791,7 @@
           };
         }
 
-        if (mode === 'ps_tailles') {
+        if (activeMode === 'ps_tailles') {
           var psSizeCombo = [];
           SIZE_ITEMS.forEach(function (it) {
             psSizeCombo.push({ item: it, askBig: true });
@@ -3644,7 +3818,7 @@
           };
         }
 
-        if (mode === 'ps_quantites') {
+        if (activeMode === 'ps_quantites') {
           var psQtyCombo = [];
           PS_QUANTITIES.forEach(function (qOpt) {
             PS_QTY_ITEMS.forEach(function (qItem) {
@@ -3672,7 +3846,7 @@
         }
 
         // --- MOYENNE SECTION ---
-        if (mode === 'ms_compter') {
+        if (activeMode === 'ms_compter') {
           var msCountCombo = [];
           for (var dVal = 1; dVal <= 6; dVal++) {
             msCountCombo.push({ kind: 'dice', n: dVal });
@@ -3710,7 +3884,7 @@
             papillon: { sing: 'papillon', plur: 'papillons', deSing: 'de papillon', dePlur: 'de papillons' },
             arbre: { sing: 'arbre', plur: 'arbres', deSing: "d'arbre", dePlur: "d'arbres" }
           };
-          var fInfo = fruitMap[fruit] || { sing: fruit, plur: fruit + 's', deSing: 'de ' + fruit, dePlur: 'de ' + fruit + 's' };
+          var fInfo = fruitMap[fruit] || getItemMeta(fruit);
           var items = '';
           for (i = 0; i < n; i++) items += itemSvg(fruit);
           return {
@@ -3723,7 +3897,7 @@
           };
         }
 
-        if (mode === 'ms_formes') {
+        if (activeMode === 'ms_formes') {
           var msFormesPool = [];
           SHAPES_MS.forEach(function (sh) {
             msFormesPool.push({ sub: 'shape', shape: sh });
@@ -3772,7 +3946,7 @@
           };
         }
 
-        if (mode === 'ms_initiales') {
+        if (activeMode === 'ms_initiales') {
           var msInitPool = [];
           CHARS.forEach(function (ch) {
             msInitPool.push({ kind: 'char', charObj: ch });
@@ -3811,7 +3985,7 @@
           };
         }
 
-        if (mode === 'ms_suites') {
+        if (activeMode === 'ms_suites') {
           var pool = ['mangue', 'banane', 'ananas', 'cacao', 'djembe', 'soleil', 'panier', 'calebasse', 'poisson', 'fleur'];
           var suitePairs = [];
           for (var p1 = 0; p1 < pool.length; p1++) {
@@ -4468,8 +4642,17 @@
         if (round >= tot) {
           var sectionTitle = selectedSection === 'ps'
             ? 'Petite Section'
-            : (selectedSection === 'gs' ? 'Grande Section' : 'Moyenne Section');
+            : (selectedSection === 'gs'
+                ? 'Grande Section'
+                : (selectedSection === 'demo' ? 'Démo' : 'Moyenne Section'));
+          var isDemoRun = (selectedSection === 'demo' || mode === 'demo');
           playCutsceneVideo(SUCCESS_VIDEO, function () {
+            if (isDemoRun) {
+              selectedSection = null;
+              mode = null;
+              renderParentSectionChoice();
+              return;
+            }
             renderFinishScreen(sectionTitle);
           }, { label: 'Bravo ! Vidéo de réussite' });
           return;
@@ -4499,7 +4682,15 @@
         playFinishSound();
         playLineVoice(finishChars[0].name.toLowerCase(), 'Bravo !');
         document.getElementById('again').onclick = function () { start(mode); };
-        document.getElementById('backMenu').onclick = showHome;
+        document.getElementById('backMenu').onclick = function () {
+          if (selectedSection === 'demo') {
+            selectedSection = null;
+            mode = null;
+            renderParentSectionChoice();
+            return;
+          }
+          showHome();
+        };
       }
 
       function showSplashAndOpening() {
