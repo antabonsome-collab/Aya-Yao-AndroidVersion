@@ -937,6 +937,75 @@
           margin: 0 auto;
         }
 
+        /* --- Achats : cadenas, barrière parentale, message --- */
+        .section-card { position: relative; }
+        .lock-chip {
+          position: absolute;
+          top: 10px;
+          right: 12px;
+          background: #26362F;
+          color: #FFFFFF;
+          font-family: var(--font-display);
+          font-weight: 800;
+          font-size: .92rem;
+          padding: 4px 12px;
+          border-radius: 999px;
+          box-shadow: 0 3px 0 rgba(0,0,0,.18);
+        }
+        .section-card.locked .section-badge-img { filter: grayscale(.5) drop-shadow(0 6px 10px rgba(45,44,35,.16)); opacity: .88; }
+        .gate-overlay {
+          position: fixed;
+          inset: 0;
+          z-index: 90;
+          background: rgba(27,38,33,.66);
+          display: grid;
+          place-items: center;
+          padding: 20px;
+        }
+        .gate-box {
+          width: min(100%, 380px);
+          background: #FFFEFA;
+          border-radius: 28px;
+          padding: 22px 20px;
+          text-align: center;
+          box-shadow: 0 12px 0 rgba(47,48,39,.12), 0 24px 40px rgba(0,0,0,.25);
+        }
+        .gate-lock { font-size: 2.2rem; line-height: 1; }
+        .gate-box h2 { margin: 6px 0 4px; font-family: var(--font-display); font-weight: 800; font-size: 1.5rem; color: var(--ink); }
+        .gate-box p { margin: 0 0 8px; font-size: 1rem; color: #54665C; }
+        .gate-q { font-family: var(--font-display); font-weight: 800; font-size: 2.2rem; color: var(--ink); margin: 6px 0 14px; }
+        .gate-opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .gate-opt {
+          min-height: 64px;
+          border-radius: 18px;
+          background: #F3EFE5;
+          border: 2px solid rgba(36,53,45,.12);
+          font-family: var(--font-display);
+          font-weight: 800;
+          font-size: 1.6rem;
+          color: var(--ink);
+          box-shadow: 0 4px 0 rgba(47,48,39,.1);
+        }
+        .gate-opt:active { transform: translateY(2px); }
+        .gate-cancel { margin-top: 14px; font-family: var(--font-display); font-weight: 800; font-size: 1.05rem; color: #54665C; padding: 8px 18px; }
+        .toast {
+          position: fixed;
+          left: 50%;
+          bottom: max(24px, env(safe-area-inset-bottom));
+          transform: translateX(-50%);
+          z-index: 95;
+          max-width: min(92vw, 420px);
+          background: #26362F;
+          color: #FFFFFF;
+          font-family: var(--font-display);
+          font-weight: 800;
+          font-size: 1.05rem;
+          padding: 10px 20px;
+          border-radius: 999px;
+          text-align: center;
+          box-shadow: 0 8px 22px rgba(0,0,0,.28);
+        }
+
         /* --- Écran « Choisis ta classe » : tout visible sans défiler --- */
         @media (max-width: 760px) {
           .parent-gate { gap: 8px; padding: 2px 0; justify-content: flex-start; }
@@ -3086,14 +3155,116 @@
         };
       }
 
+      // --- ACHATS (Google Play Billing, via le pont Android « AndroidBilling ») ---
+      // Sections payantes : clé = section, valeur = ID du produit dans la Play Console.
+      var PAID_SECTIONS = { ps: 'pack_petite_section_' };
+      var BILLING = {
+        native: (typeof window.AndroidBilling !== 'undefined'),
+        ready: false,
+        owned: {},
+        prices: {}
+      };
+
+      function isSectionLocked(sec) {
+        var pid = PAID_SECTIONS[sec];
+        if (!pid) return false;
+        if (!BILLING.native) return false; // aperçu dans un navigateur : tout est débloqué
+        return !BILLING.owned[pid];
+      }
+
+      function showToast(msg) {
+        if (!msg) return;
+        var old = document.getElementById('toast-msg');
+        if (old) old.remove();
+        var t = document.createElement('div');
+        t.id = 'toast-msg';
+        t.className = 'toast';
+        t.textContent = msg;
+        document.body.appendChild(t);
+        setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 3500);
+      }
+
+      // Appelée par Android à chaque changement (démarrage, achat réussi, erreur).
+      window.onBillingState = function (state) {
+        state = state || {};
+        BILLING.ready = true;
+        BILLING.owned = {};
+        (state.owned || []).forEach(function (pid) { BILLING.owned[pid] = true; });
+        BILLING.prices = state.prices || {};
+        if (state.message) showToast(state.message);
+        if (!selectedSection && document.getElementById('pick-ps') && !isPlayingVideoOverlay) {
+          renderParentSectionChoice();
+        }
+      };
+
+      function openParentGate(onSuccess) {
+        var old = document.getElementById('gate-overlay');
+        if (old) old.remove();
+        var a = 6 + randInt(4);
+        var b = 3 + randInt(6);
+        var good = a * b;
+        var opts = [good];
+        while (opts.length < 3) {
+          var wrong = good + (randInt(2) ? 1 : -1) * (1 + randInt(8));
+          if (wrong > 0 && opts.indexOf(wrong) < 0) opts.push(wrong);
+        }
+        opts = shuffle(opts);
+        var ov = document.createElement('div');
+        ov.id = 'gate-overlay';
+        ov.className = 'gate-overlay';
+        ov.innerHTML =
+          '<div class="gate-box" role="dialog" aria-modal="true">' +
+            '<div class="gate-lock">🔒</div>' +
+            '<h2>Réservé aux parents</h2>' +
+            '<p>Pour continuer, résous ce calcul :</p>' +
+            '<div class="gate-q">' + a + ' × ' + b + ' = ?</div>' +
+            '<div class="gate-opts">' +
+              opts.map(function (v) { return '<button type="button" class="gate-opt" data-v="' + v + '">' + v + '</button>'; }).join('') +
+            '</div>' +
+            '<button type="button" class="gate-cancel" id="gate-cancel">Annuler</button>' +
+          '</div>';
+        document.body.appendChild(ov);
+        function close() { if (ov.parentNode) ov.parentNode.removeChild(ov); }
+        ov.querySelector('#gate-cancel').onclick = close;
+        Array.prototype.forEach.call(ov.querySelectorAll('.gate-opt'), function (btn) {
+          btn.onclick = function () {
+            var ok = parseInt(btn.getAttribute('data-v'), 10) === good;
+            close();
+            if (ok) onSuccess();
+            else showToast('Mauvaise réponse. Demande à un parent !');
+          };
+        });
+      }
+
+      function startPurchase(sec) {
+        var pid = PAID_SECTIONS[sec];
+        if (!BILLING.native || !pid) return;
+        if (!BILLING.ready) {
+          showToast('Vérification des achats en cours… réessaie dans un instant.');
+          try { window.AndroidBilling.refresh(); } catch (e) {}
+          return;
+        }
+        try { window.AndroidBilling.buy(pid); }
+        catch (e) { showToast('Paiement indisponible pour le moment.'); }
+      }
+
+      if (BILLING.native) {
+        try { window.AndroidBilling.refresh(); } catch (e) {}
+      }
+
       function renderParentSectionChoice() {
+        var psLocked = isSectionLocked('ps');
+        var psChip = psLocked
+          ? '<span class="lock-chip">🔒 ' + (BILLING.prices[PAID_SECTIONS.ps] || 'Débloquer') + '</span>'
+          : '';
         var html = topBar(false) +
           '<main>' +
             '<div class="parent-gate">' +
               '<h1 class="parent-title">Choisis ta classe</h1>' +
               '<p class="parent-sub">Sélectionne Petite, Moyenne ou Grande Section.</p>' +
               '<div class="section-grid">' +
-                '<button type="button" class="section-card ps-card" id="pick-ps">' +
+                '<button type="button" class="section-card ps-card' + (psLocked ? ' locked' : '') + '" id="pick-ps">' +
+                  psChip +
                   '<img src="' + encodeURI(IMAGES_BASE_PATH + 'badge_petite_section.png') + '" alt="Petite Section" class="section-badge-img">' +
                   '<span class="section-age">3 – 4 ans • 10 manches</span>' +
                   '<h2>Petite Section</h2>' +
@@ -3114,6 +3285,10 @@
         app.innerHTML = html;
         bindBar();
         document.getElementById('pick-ps').onclick = function () {
+          if (isSectionLocked('ps')) {
+            startPurchase('ps');
+            return;
+          }
           selectedSection = 'ps';
           renderHomeMenu();
         };

@@ -1,4 +1,4 @@
-package com.example.ayaetyao.ui.theme
+package com.ayaetyao.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
