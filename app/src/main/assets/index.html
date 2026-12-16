@@ -3458,9 +3458,10 @@
       if (window.Unlock_Pack_System) {
         window.Unlock_Pack_System.subscribe(function (state) {
           if (state && state.message) showToast(state.message);
-          if (state && state.unlocked && state.unlocked.ps) {
-            var activeModal = document.getElementById('unlock-overlay');
-            if (activeModal) activeModal.remove();
+          var activeModal = document.getElementById('unlock-overlay');
+          if (activeModal && state && state.unlocked &&
+              state.unlocked[activeModal.getAttribute('data-section')]) {
+            activeModal.remove();
           }
           if (!selectedSection && document.getElementById('pick-ps') && !isPlayingVideoOverlay) {
             renderParentSectionChoice();
@@ -3486,10 +3487,11 @@
         var ov = document.createElement('div');
         ov.id = 'unlock-overlay';
         ov.className = 'gate-overlay';
+        ov.setAttribute('data-section', sec);
         ov.innerHTML =
           '<div class="gate-box" role="dialog" aria-modal="true" aria-labelledby="unlock-title">' +
             '<div class="gate-lock">🔒</div>' +
-            '<h2 id="unlock-title">Débloquer la Petite Section</h2>' +
+            '<h2 id="unlock-title">Débloquer la ' + (UPS ? UPS.getSectionLabel(sec) : 'section') + '</h2>' +
             '<p>Un seul achat pour un accès définitif, même hors ligne :</p>' +
             '<div class="unlock-choices">' +
               '<div class="unlock-option">' +
@@ -3583,10 +3585,17 @@
       }
 
       function renderParentSectionChoice() {
+        function lockChip(sec) {
+          return isSectionLocked(sec)
+            ? '<span class="lock-chip">🔒 ' + (window.Unlock_Pack_System ? window.Unlock_Pack_System.getPriceLabel(sec) : 'Débloquer') + '</span>'
+            : '';
+        }
         var psLocked = isSectionLocked('ps');
-        var psChip = psLocked
-          ? '<span class="lock-chip">🔒 ' + (window.Unlock_Pack_System ? window.Unlock_Pack_System.getPriceLabel('ps') : 'Débloquer') + '</span>'
-          : '';
+        var msLocked = isSectionLocked('ms');
+        var gsLocked = isSectionLocked('gs');
+        var psChip = lockChip('ps');
+        var msChip = lockChip('ms');
+        var gsChip = lockChip('gs');
         var html = topBar(false) +
           '<main>' +
             '<div class="parent-gate">' +
@@ -3599,12 +3608,14 @@
                   '<span class="section-age">3 – 4 ans • 10 manches</span>' +
                   '<h2>Petite Section</h2>' +
                 '</button>' +
-                '<button type="button" class="section-card ms-card" id="pick-ms">' +
+                '<button type="button" class="section-card ms-card' + (msLocked ? ' locked' : '') + '" id="pick-ms">' +
+                  msChip +
                   '<img src="' + encodeURI(IMAGES_BASE_PATH + 'badge_moyenne_section.png') + '" alt="Moyenne Section" class="section-badge-img">' +
                   '<span class="section-age">4 – 5 ans • 20 manches</span>' +
                   '<h2>Moyenne Section</h2>' +
                 '</button>' +
-                '<button type="button" class="section-card gs-card" id="pick-gs">' +
+                '<button type="button" class="section-card gs-card' + (gsLocked ? ' locked' : '') + '" id="pick-gs">' +
+                  gsChip +
                   '<img src="' + encodeURI(IMAGES_BASE_PATH + 'badge_grande_section.png') + '" alt="Grande Section" class="section-badge-img">' +
                   '<span class="section-age">5 – 6 ans • 30 manches</span>' +
                   '<h2>Grande Section</h2>' +
@@ -3628,10 +3639,18 @@
           renderHomeMenu();
         };
         document.getElementById('pick-ms').onclick = function () {
+          if (isSectionLocked('ms')) {
+            openUnlockModal('ms');
+            return;
+          }
           selectedSection = 'ms';
           renderHomeMenu();
         };
         document.getElementById('pick-gs').onclick = function () {
+          if (isSectionLocked('gs')) {
+            openUnlockModal('gs');
+            return;
+          }
           selectedSection = 'gs';
           renderHomeMenu();
         };

@@ -28,7 +28,11 @@ class MainActivity : ComponentActivity(), PurchasesUpdatedListener {
     companion object {
         // Ces identifiants doivent être EXACTEMENT ceux créés dans la Play Console
         // (Monétiser > Produits > Produits sur l'appli).
-        private val PRODUCT_IDS = listOf("pack_petite_section_")
+        private val PRODUCT_IDS = listOf(
+            "pack_petite_section_",
+            "pack_moyenne_section_",
+            "pack_grande_section_"
+        )
     }
 
     private lateinit var webView: WebView
