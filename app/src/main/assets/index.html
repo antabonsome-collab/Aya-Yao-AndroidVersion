@@ -4172,9 +4172,6 @@
 
         if (activeMode === 'ms_initiales') {
           var msInitPool = [];
-          getActiveChars('ms').forEach(function (ch) {
-            msInitPool.push({ kind: 'char', charObj: ch });
-          });
           WORDS_CI.forEach(function (wd) {
             msInitPool.push({ kind: 'word', wordObj: wd });
           });
@@ -4183,19 +4180,6 @@
           });
 
           var allLetters = ['A', 'Y', 'M', 'B', 'S', 'C', 'P', 'R', 'O', 'F'];
-          if (pickedInit.kind === 'char') {
-            var ch = pickedInit.charObj;
-            others = shuffle(allLetters.filter(function (l) { return l !== ch.initial; })).slice(0, 2);
-            return {
-              guideChar: guideChar,
-              prompt: 'Quelle est la première lettre de son prénom ?',
-              stage: charImg(ch, 'stage-char'),
-              correct: ch.initial,
-              choices: shuffle([ch.initial].concat(others)).map(function (l) {
-                return { id: l, html: l };
-              })
-            };
-          }
           var w = pickedInit.wordObj;
           others = shuffle(allLetters.filter(function (l) { return l !== w.initial; })).slice(0, 2);
           return {
