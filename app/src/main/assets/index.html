@@ -1220,7 +1220,22 @@
 
       var VIDEO_BASE_PATH = 'video/';
       var OPENING_VIDEO = VIDEO_BASE_PATH + 'opening.mp4';
-      var SUCCESS_VIDEO = VIDEO_BASE_PATH + 'succes.mp4';
+      var SUCCESS_VIDEOS = [
+        VIDEO_BASE_PATH + 'succes.mp4',
+        VIDEO_BASE_PATH + 'succes2.mp4',
+        VIDEO_BASE_PATH + 'succes3.mp4',
+        VIDEO_BASE_PATH + 'succes4.mp4'
+      ];
+      var lastSuccessVideoIdx = -1;
+      // Tire une vidéo de succès au hasard, différente de la précédente
+      function pickSuccessVideo() {
+        var idx;
+        do {
+          idx = randInt(SUCCESS_VIDEOS.length);
+        } while (SUCCESS_VIDEOS.length > 1 && idx === lastSuccessVideoIdx);
+        lastSuccessVideoIdx = idx;
+        return SUCCESS_VIDEOS[idx];
+      }
       var IMAGES_BASE_PATH = 'images/';
       var isPlayingVideoOverlay = false;
 
@@ -4854,7 +4869,7 @@
                 ? 'Grande Section'
                 : (selectedSection === 'demo' ? 'Démo' : 'Moyenne Section'));
           var isDemoRun = (selectedSection === 'demo' || mode === 'demo');
-          playCutsceneVideo(SUCCESS_VIDEO, function () {
+          playCutsceneVideo(pickSuccessVideo(), function () {
             if (isDemoRun) {
               selectedSection = null;
               mode = null;
