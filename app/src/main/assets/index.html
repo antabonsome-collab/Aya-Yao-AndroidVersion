@@ -1226,33 +1226,40 @@
 
       var selectedSection = null;
 
-      var CHARS = [
-        {
-          id: 'aya_kente',
-          name: 'Aya',
-          initial: 'A',
-          img: IMAGES_BASE_PATH + 'Gemini_Generated_Image_vjii7svjii7svjii (2).png',
-          clue: 'une salopette verte et jaune avec une ardoise'
-        },
-        {
-          id: 'yao_djembe',
-          name: 'Yao',
-          initial: 'Y',
-          img: IMAGES_BASE_PATH + 'Gemini_Generated_Image_vjii7svjii7svjii.png',
-          clue: 'une tenue jaune avec un djembé'
-        }
+      var CHARS_JUNIOR = [
+        { id: 'aya_1', name: 'Aya', initial: 'A', img: IMAGES_BASE_PATH + 'Aya_1.png' },
+        { id: 'aya_2', name: 'Aya', initial: 'A', img: IMAGES_BASE_PATH + 'Aya_2.png' },
+        { id: 'aya_3', name: 'Aya', initial: 'A', img: IMAGES_BASE_PATH + 'Aya_3.png' },
+        { id: 'aya_4', name: 'Aya', initial: 'A', img: IMAGES_BASE_PATH + 'Aya_4.png' },
+        { id: 'yao_1', name: 'Yao', initial: 'Y', img: IMAGES_BASE_PATH + 'Yao_1.png' },
+        { id: 'yao_2', name: 'Yao', initial: 'Y', img: IMAGES_BASE_PATH + 'Yao_2.png' },
+        { id: 'yao_3', name: 'Yao', initial: 'Y', img: IMAGES_BASE_PATH + 'Yao_3.png' }
       ];
+
+      var CHARS_GS = [
+        { id: 'aya_5', name: 'Aya', initial: 'A', img: IMAGES_BASE_PATH + 'Aya_5.png' },
+        { id: 'aya_6', name: 'Aya', initial: 'A', img: IMAGES_BASE_PATH + 'Aya_6.png' },
+        { id: 'aya_7', name: 'Aya', initial: 'A', img: IMAGES_BASE_PATH + 'Aya_7.png' },
+        { id: 'yao_4', name: 'Yao', initial: 'Y', img: IMAGES_BASE_PATH + 'Yao_4.png' },
+        { id: 'yao_5', name: 'Yao', initial: 'Y', img: IMAGES_BASE_PATH + 'Yao_5.png' }
+      ];
+
+      function getActiveChars(sectionOverride) {
+        var sec = sectionOverride || selectedSection;
+        return sec === 'gs' ? CHARS_GS : CHARS_JUNIOR;
+      }
+
+      var CHARS = CHARS_JUNIOR;
 
       function charImg(c, cls) {
         return '<img class="' + (cls || '') + '" src="' + encodeURI(c.img) + '" alt="' + c.name + '" draggable="false">';
       }
-      var AYA_CHARS = CHARS.filter(function (c) { return c.name === 'Aya'; });
-      var YAO_CHARS = CHARS.filter(function (c) { return c.name === 'Yao'; });
 
-      function pickSpeakerChar(role) {
-        if (role === 'yao') return pick(YAO_CHARS);
-        if (role === 'aya') return pick(AYA_CHARS);
-        return pick(CHARS);
+      function pickSpeakerChar(role, sectionOverride) {
+        var pool = getActiveChars(sectionOverride);
+        if (role === 'yao') return pick(pool.filter(function (c) { return c.name === 'Yao'; }));
+        if (role === 'aya') return pick(pool.filter(function (c) { return c.name === 'Aya'; }));
+        return pick(pool);
       }
 
       function defaultSpeakerForMode(m) {
@@ -3652,7 +3659,8 @@
           selectedSection = null;
           return renderParentSectionChoice();
         }
-        var homePair = shuffle(CHARS).slice(0, 2);
+        var activePool = getActiveChars();
+        var homePair = [pick(activePool.filter(function (c) { return c.name === 'Aya'; })), pick(activePool.filter(function (c) { return c.name === 'Yao'; }))];
         var tiles;
         if (selectedSection === 'ps') {
           tiles = [
@@ -3737,7 +3745,8 @@
         }
         var i, others, correct;
         var speakerRole = defaultSpeakerForMode(activeMode);
-        var guideChar = pickSpeakerChar(speakerRole);
+        var questionSection = activeMode.indexOf('gs_') === 0 ? 'gs' : 'ms';
+        var guideChar = pickSpeakerChar(speakerRole, selectedSection === 'demo' ? questionSection : selectedSection);
 
         // =====================================================================
         // GRANDE SECTION (5 - 6 ANS) — 6 MINI-JEUX
@@ -4144,7 +4153,7 @@
 
         if (activeMode === 'ms_initiales') {
           var msInitPool = [];
-          CHARS.forEach(function (ch) {
+          getActiveChars('ms').forEach(function (ch) {
             msInitPool.push({ kind: 'char', charObj: ch });
           });
           WORDS_CI.forEach(function (wd) {
@@ -4252,7 +4261,7 @@
       }
 
       function render() {
-        var guide = q.guideChar || pick(CHARS);
+        var guide = q.guideChar || pick(getActiveChars());
         var speakerKey = guide.name.toLowerCase();
 
         if (q.isTraceGame) {
@@ -4810,7 +4819,7 @@
             clearAnimalSoundTimer();
             playAnimalCryNow(q.animalSoundObj);
           } else {
-            var guide = q.guideChar || pick(CHARS);
+            var guide = q.guideChar || pick(getActiveChars());
             playLineVoice(guide.name.toLowerCase(), q.prompt);
           }
         }
@@ -4820,7 +4829,7 @@
         var d = document.createElement('div');
         d.className = 'pop';
         var praise = pick(PRAISE_CI);
-        var hero = q.guideChar || pick(CHARS);
+        var hero = q.guideChar || pick(getActiveChars());
         playLineVoice(hero.name.toLowerCase(), praise);
         d.innerHTML = '<div class="pop-in">' +
           charImg(hero, '') +
@@ -4863,7 +4872,7 @@
         for (var i = 0; i < tot; i++) {
           starsHtml += STAR.replace('<svg ', '<svg style="animation-delay:' + (i * 0.03) + 's" ');
         }
-        var finishChars = shuffle(CHARS).slice(0, 3);
+        var finishChars = shuffle(getActiveChars()).slice(0, 3);
         app.innerHTML = topBar(false) + '<main><div class="finish">' +
           '<div class="kids">' + finishChars.map(function (c) { return charImg(c, ''); }).join('') + '</div>' +
           '<h2>Bravo !</h2>' +

@@ -127,11 +127,20 @@ class MainActivity : ComponentActivity(), PurchasesUpdatedListener {
         val params = QueryPurchasesParams.newBuilder()
             .setProductType(BillingClient.ProductType.INAPP)
             .build()
+
         billingClient.queryPurchasesAsync(params) { result, purchases ->
             if (result.responseCode == BillingClient.BillingResponseCode.OK) {
                 owned.clear()
-                purchases.forEach { handlePurchase(it, announce = false) }
-                pushState(null)
+
+                purchases.forEach {
+                    handlePurchase(it, announce = false)
+                }
+
+                // Indique que Google Play a réellement répondu
+                pushState(null, purchasesChecked = true)
+            } else {
+                // Une erreur ne doit jamais provoquer une révocation
+                pushState("Impossible de vérifier les achats Google Play.")
             }
         }
     }
@@ -188,14 +197,23 @@ class MainActivity : ComponentActivity(), PurchasesUpdatedListener {
 
     // ------------------------------------------------------- Android -> page web
 
-    private fun pushState(message: String?) {
+    private fun pushState(
+        message: String?,
+        purchasesChecked: Boolean = false
+    ) {
         val json = JSONObject().apply {
             put("owned", JSONArray(owned.toList()))
             put("prices", JSONObject(prices.toMap()))
+            put("purchasesChecked", purchasesChecked)
+
             if (message != null) put("message", message)
         }
+
         val js = "window.onBillingState && window.onBillingState($json);"
-        mainHandler.post { webView.evaluateJavascript(js, null) }
+
+        mainHandler.post {
+            webView.evaluateJavascript(js, null)
+        }
     }
 
     // -------------------------------------------------------- page web -> Android

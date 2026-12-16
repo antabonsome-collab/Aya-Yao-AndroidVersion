@@ -602,32 +602,54 @@
   }
 
   // Rappel appelé par le code natif : { owned: [productId], prices: {productId: "prix"}, message }
-  function handleBillingState(state) {
+function handleBillingState(state) {
     state = state || {};
     playReady = true;
+
     if (state.prices && typeof state.prices === 'object') {
-      Object.keys(state.prices).forEach(function (pid) {
-        if (state.prices[pid]) playPrices[pid] = String(state.prices[pid]);
-      });
+        Object.keys(state.prices).forEach(function (pid) {
+            if (state.prices[pid]) {
+                playPrices[pid] = String(state.prices[pid]);
+            }
+        });
     }
+
     var owned = Array.isArray(state.owned) ? state.owned : [];
     var map = config.playProductIds || {};
     var granted = false;
+    var revoked = false;
+
     Object.keys(map).forEach(function (sec) {
-      if (owned.indexOf(map[sec]) !== -1) {
-        var wasUnlocked = isSectionUnlocked(sec);
-        grantPermanentUnlock(sec, 'google_play', { transactionId: map[sec] });
-        if (!wasUnlocked) granted = true;
-      }
+        var productId = map[sec];
+
+        if (owned.indexOf(productId) !== -1) {
+            var wasUnlocked = isSectionUnlocked(sec);
+
+            grantPermanentUnlock(sec, 'google_play', {
+                transactionId: productId
+            });
+
+            if (!wasUnlocked) granted = true;
+
+        } else if (state.purchasesChecked === true) {
+            var details = getUnlockDetails(sec);
+
+            // Ne jamais révoquer une licence Chariow.
+            if (details && details.source === 'google_play') {
+                revokeUnlock(sec);
+                revoked = true;
+            }
+        }
     });
-    // Les déblocages existants (ex. code Chariow) ne sont jamais révoqués ici.
+
     emitChange({
-      type: 'billing',
-      granted: granted,
-      unlockedSections: getUnlockedSections(),
-      message: state.message || ''
+        type: 'billing',
+        granted: granted,
+        revoked: revoked,
+        unlockedSections: getUnlockedSections(),
+        message: state.message || ''
     });
-  }
+}
 
   global.onBillingState = handleBillingState;
 
