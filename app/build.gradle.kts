@@ -4,17 +4,17 @@ plugins {
 }
 
 android {
-    namespace = "com.ayaetyao"
+    namespace = "com.zamse"
     compileSdk {
         version = release(37)
     }
 
     defaultConfig {
-        applicationId = "com.ayaetyao"
+        applicationId = "com.zamse"
         minSdk = 24
         targetSdk = 37
-        versionCode = 12
-        versionName = "12.1"
+        versionCode = 5
+        versionName = "1.0.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

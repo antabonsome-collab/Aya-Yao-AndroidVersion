@@ -1,8 +1,12 @@
-package com.ayaetyao
+package com.zamse
 
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
+import android.webkit.ConsoleMessage
+import android.webkit.WebChromeClient
+import android.webkit.WebResourceError
 import android.webkit.JavascriptInterface
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
@@ -26,6 +30,10 @@ import org.json.JSONObject
 class MainActivity : ComponentActivity(), PurchasesUpdatedListener {
 
     companion object {
+        // Filtres Logcat : tag:ZamseBilling (paiement) et tag:ZamseWeb (page web)
+        private const val TAG = "ZamseBilling"
+        private const val WEB_TAG = "ZamseWeb"
+
         // Ces identifiants doivent être EXACTEMENT ceux créés dans la Play Console
         // (Monétiser > Produits > Produits sur l'appli).
         private val PRODUCT_IDS = listOf(
@@ -42,6 +50,7 @@ class MainActivity : ComponentActivity(), PurchasesUpdatedListener {
     private val owned = mutableSetOf<String>()
     private val prices = mutableMapOf<String, String>()
     private val productDetails = mutableMapOf<String, ProductDetails>()
+    private var diag = "réponse pas encore reçue"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -64,6 +73,27 @@ class MainActivity : ComponentActivity(), PurchasesUpdatedListener {
             override fun onPageFinished(view: WebView?, url: String?) {
                 pushState(null)
             }
+
+            override fun onReceivedError(
+                view: WebView,
+                request: WebResourceRequest,
+                error: WebResourceError
+            ) {
+                Log.e(WEB_TAG, "Chargement impossible ${request.url.path} : ${error.errorCode} ${error.description}")
+            }
+        }
+
+        // Recopie console.log / warn / error et les erreurs JavaScript dans Logcat
+        webView.webChromeClient = object : WebChromeClient() {
+            override fun onConsoleMessage(message: ConsoleMessage): Boolean {
+                val text = "${message.message()} (${message.sourceId().substringAfterLast('/')}:${message.lineNumber()})"
+                when (message.messageLevel()) {
+                    ConsoleMessage.MessageLevel.ERROR -> Log.e(WEB_TAG, text)
+                    ConsoleMessage.MessageLevel.WARNING -> Log.w(WEB_TAG, text)
+                    else -> Log.d(WEB_TAG, text)
+                }
+                return true
+            }
         }
 
         webView.settings.apply {
@@ -82,7 +112,11 @@ class MainActivity : ComponentActivity(), PurchasesUpdatedListener {
 
     // ---------------------------------------------------------------- Billing
 
+    private fun describe(result: BillingResult) =
+        "code=${result.responseCode} message=${result.debugMessage}"
+
     private fun setupBilling() {
+        Log.d(TAG, "Connexion à Google Play Billing (package=$packageName)")
         billingClient = BillingClient.newBuilder(this)
             .setListener(this)
             .enablePendingPurchases(
@@ -93,15 +127,18 @@ class MainActivity : ComponentActivity(), PurchasesUpdatedListener {
 
         billingClient.startConnection(object : BillingClientStateListener {
             override fun onBillingSetupFinished(result: BillingResult) {
+                Log.d(TAG, "Connexion terminée : ${describe(result)}")
                 if (result.responseCode == BillingClient.BillingResponseCode.OK) {
                     loadProductDetails()
                     refreshPurchases()
                 } else {
+                    Log.e(TAG, "Paiement indisponible : ${describe(result)}")
                     pushState("Paiement indisponible sur cet appareil.")
                 }
             }
 
             override fun onBillingServiceDisconnected() {
+                Log.w(TAG, "Service Google Play déconnecté")
                 // Reconnexion automatique (enableAutoServiceReconnection)
             }
         })
@@ -115,13 +152,34 @@ class MainActivity : ComponentActivity(), PurchasesUpdatedListener {
                 .build()
         }
         val params = QueryProductDetailsParams.newBuilder().setProductList(products).build()
+        Log.d(TAG, "Demande des produits : $PRODUCT_IDS")
         billingClient.queryProductDetailsAsync(params) { result, queryResult ->
-            if (result.responseCode == BillingClient.BillingResponseCode.OK) {
-                for (d in queryResult.productDetailsList) {
-                    productDetails[d.productId] = d
-                    d.oneTimePurchaseOfferDetails?.formattedPrice?.let { prices[d.productId] = it }
+            mainHandler.post {
+                if (result.responseCode == BillingClient.BillingResponseCode.OK) {
+                    // On repart de zéro pour ne jamais garder un ancien prix
+                    productDetails.clear()
+                    prices.clear()
+                    for (d in queryResult.productDetailsList) {
+                        productDetails[d.productId] = d
+                        val price = d.oneTimePurchaseOfferDetails?.formattedPrice
+                        if (price != null) {
+                            prices[d.productId] = price
+                            Log.d(TAG, "Produit reçu : ${d.productId} prix=$price")
+                        } else {
+                            Log.w(TAG, "Produit sans option d'achat : ${d.productId}")
+                        }
+                    }
+                    queryResult.unfetchedProductList.forEach {
+                        Log.e(TAG, "Produit NON reçu : ${it.productId} statut=${it.statusCode}")
+                    }
+                    diag = "reçus=${queryResult.productDetailsList.size} " +
+                            queryResult.unfetchedProductList.joinToString { "${it.productId}:${it.statusCode}" }
+                    pushState(null)
+                } else {
+                    diag = "erreur ${result.responseCode} ${result.debugMessage}"
+                    Log.e(TAG, "Échec de la demande des produits : ${describe(result)}")
                 }
-                pushState(null)
+                Log.d(TAG, "Bilan produits : $diag")
             }
         }
     }
@@ -134,6 +192,7 @@ class MainActivity : ComponentActivity(), PurchasesUpdatedListener {
 
         billingClient.queryPurchasesAsync(params) { result, purchases ->
             if (result.responseCode == BillingClient.BillingResponseCode.OK) {
+                Log.d(TAG, "Achats trouvés : ${purchases.map { it.products }}")
                 owned.clear()
 
                 purchases.forEach {
@@ -143,6 +202,7 @@ class MainActivity : ComponentActivity(), PurchasesUpdatedListener {
                 // Indique que Google Play a réellement répondu
                 pushState(null, purchasesChecked = true)
             } else {
+                Log.e(TAG, "Échec de lecture des achats : ${describe(result)}")
                 // Une erreur ne doit jamais provoquer une révocation
                 pushState("Impossible de vérifier les achats Google Play.")
             }
@@ -150,9 +210,11 @@ class MainActivity : ComponentActivity(), PurchasesUpdatedListener {
     }
 
     private fun launchPurchase(productId: String) {
+        Log.d(TAG, "Achat demandé : $productId")
         val details = productDetails[productId]
         if (details == null) {
-            pushState("Produit introuvable. Réessaie plus tard.")
+            Log.e(TAG, "Achat impossible, produit non chargé : $productId ($diag)")
+            pushState("Produit introuvable ($diag)")
             loadProductDetails()
             return
         }
@@ -163,12 +225,15 @@ class MainActivity : ComponentActivity(), PurchasesUpdatedListener {
             .setProductDetailsParamsList(listOf(productParams))
             .build()
         val result = billingClient.launchBillingFlow(this, flowParams)
+        Log.d(TAG, "Ouverture du paiement : ${describe(result)}")
         if (result.responseCode != BillingClient.BillingResponseCode.OK) {
+            Log.e(TAG, "Le paiement ne s'ouvre pas : ${describe(result)}")
             pushState("Impossible d'ouvrir le paiement.")
         }
     }
 
     override fun onPurchasesUpdated(result: BillingResult, purchases: List<Purchase>?) {
+        Log.d(TAG, "Retour d'achat : ${describe(result)}")
         when (result.responseCode) {
             BillingClient.BillingResponseCode.OK -> {
                 purchases?.forEach { handlePurchase(it, announce = true) }
@@ -176,11 +241,15 @@ class MainActivity : ComponentActivity(), PurchasesUpdatedListener {
             }
             BillingClient.BillingResponseCode.USER_CANCELED -> pushState(null)
             BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED -> refreshPurchases()
-            else -> pushState("L'achat n'a pas abouti.")
+            else -> {
+                Log.e(TAG, "Achat échoué : ${describe(result)}")
+                pushState("L'achat n'a pas abouti.")
+            }
         }
     }
 
     private fun handlePurchase(purchase: Purchase, announce: Boolean) {
+        Log.d(TAG, "Achat ${purchase.products} état=${purchase.purchaseState} confirmé=${purchase.isAcknowledged}")
         when (purchase.purchaseState) {
             Purchase.PurchaseState.PURCHASED -> {
                 // Confirmation obligatoire sous 3 jours, sinon Google rembourse l'achat.
@@ -188,7 +257,13 @@ class MainActivity : ComponentActivity(), PurchasesUpdatedListener {
                     val ackParams = AcknowledgePurchaseParams.newBuilder()
                         .setPurchaseToken(purchase.purchaseToken)
                         .build()
-                    billingClient.acknowledgePurchase(ackParams) { /* résultat ignoré */ }
+                    billingClient.acknowledgePurchase(ackParams) { ackResult ->
+                        if (ackResult.responseCode == BillingClient.BillingResponseCode.OK) {
+                            Log.d(TAG, "Achat confirmé : ${purchase.products}")
+                        } else {
+                            Log.e(TAG, "Échec de confirmation : ${describe(ackResult)}")
+                        }
+                    }
                 }
                 owned.addAll(purchase.products)
                 if (announce) pushState("Section débloquée, bravo !")
@@ -225,7 +300,10 @@ class MainActivity : ComponentActivity(), PurchasesUpdatedListener {
     inner class BillingBridge {
         @JavascriptInterface
         fun buy(productId: String) {
-            if (productId !in PRODUCT_IDS) return
+            if (productId !in PRODUCT_IDS) {
+                Log.e(TAG, "Identifiant inconnu envoyé par la page : $productId")
+                return
+            }
             mainHandler.post { launchPurchase(productId) }
         }
 
